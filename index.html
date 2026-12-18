@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="Ink Points Radar — check Nado points, Tydro points, xStocks xPoints boost and onchain activity on Ink Chain. Read-only, no wallet connection." />
+<link rel="icon" href="data:," />
+<title>Ink Points Radar — Nado, Tydro, xPoints &amp; Ink activity checker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#060f0b; --bg2:#0a1712; --panel:#0d1e16; --panel2:#10241a;
+    --line:#1e3a2c; --line2:#2a4d39;
+    --text:#eafff2; --muted:#9dbbab; --faint:#6f8f7d;
+    --mint:#4fe39a; --lime:#b8f34d; --violet:#a78bfa; --amber:#ffc857; --red:#ff7a7a;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--text);
+    font-family:"Sora",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:
+      radial-gradient(900px 480px at 85% -10%, rgba(167,139,250,.16), transparent 60%),
+      radial-gradient(1000px 560px at -10% 0%, rgba(79,227,154,.14), transparent 55%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 420px);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  a{color:var(--mint);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* header */
+  header.top{
+    position:sticky;top:0;z-index:20;
+    background:rgba(6,15,11,.86);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-in{display:flex;align-items:center;gap:14px;min-height:62px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+  .brand{display:flex;align-items:center;gap:11px;color:var(--text);font-weight:800;font-size:1.12rem;letter-spacing:-.01em}
+  .brand:hover{text-decoration:none}
+  .brand .dot{color:var(--lime)}
+  .radar-mark{flex:0 0 auto}
+  .top nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pill{
+    display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:6px 14px;
+    border:1px solid var(--line2);border-radius:999px;color:var(--text);font-size:.86rem;font-weight:600;
+    background:rgba(16,36,26,.7);
+  }
+  .pill:hover{border-color:var(--mint);text-decoration:none}
+  .pill .x-ic{font-weight:800}
+  .pill.official{border-color:rgba(167,139,250,.55);color:#d9ccff}
+
+  /* hero + checker */
+  .hero{padding:52px 0 10px;max-width:760px}
+  .hero h1{font-size:clamp(2rem,5.4vw,3.3rem);line-height:1.06;margin:0 0 14px;letter-spacing:-.025em;font-weight:800}
+  .hero h1 .grad{background:linear-gradient(92deg,var(--mint),var(--lime) 55%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);font-size:1.05rem;line-height:1.55;margin:0}
+  .checker{
+    margin:28px 0 8px;background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line2);border-radius:22px;padding:18px;
+    box-shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  .checker label{display:block;font-weight:700;font-size:.92rem;margin-bottom:10px}
+  .checker-row{display:flex;gap:10px;flex-wrap:wrap}
+  .checker input{
+    flex:1 1 320px;min-height:54px;border-radius:14px;border:1px solid var(--line2);
+    background:#07130d;color:var(--text);padding:0 16px;font-size:1rem;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;outline:none;min-width:0;
+  }
+  .checker input:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(79,227,154,.22)}
+  .checker input::placeholder{color:var(--faint)}
+  button{font-family:inherit;cursor:pointer}
+  .btn{
+    min-height:54px;padding:0 26px;border-radius:14px;border:0;font-weight:800;font-size:1rem;
+    background:linear-gradient(92deg,var(--mint),var(--lime));color:#04150c;
+  }
+  .btn:hover{filter:brightness(1.07)}
+  .btn:disabled{opacity:.55;cursor:wait}
+  .btn-ghost{
+    min-height:54px;padding:0 20px;border-radius:14px;font-weight:700;font-size:.95rem;
+    background:transparent;color:var(--text);border:1px solid var(--line2);
+  }
+  .btn-ghost:hover{border-color:var(--violet);color:#d9ccff}
+  .checker-hints{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .hint{font-size:.8rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:rgba(7,19,13,.6)}
+  .form-error{
+    display:none;margin-top:14px;border:1px solid rgba(255,122,122,.5);background:rgba(255,122,122,.09);
+    color:#ffd7d7;border-radius:12px;padding:12px 14px;font-size:.92rem;line-height:1.45;
+  }
+  .form-error.show{display:block}
+  .readonly-note{color:var(--faint);font-size:.85rem;margin:12px 2px 0}
+
+  /* covered cards */
+  section.block{padding:38px 0 6px}
+  .block h2{font-size:1.45rem;margin:0 0 6px;letter-spacing:-.015em}
+  .block .sub{color:var(--muted);margin:0 0 20px;line-height:1.5;max-width:720px}
+  .covered-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .cov{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+  }
+  .cov .tag{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mint)}
+  .cov.violet .tag{color:var(--violet)} .cov.lime .tag{color:var(--lime)} .cov.amber .tag{color:var(--amber)}
+  .cov h3{margin:8px 0 8px;font-size:1.08rem}
+  .cov p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.55}
+
+  /* results */
+  #results{display:none;padding:34px 0 4px;scroll-margin-top:150px}
+  #results.show{display:block}
+  .result-head{
+    display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line2);border-radius:22px;padding:18px 20px;margin-bottom:16px;
+  }
+  .avatar{width:56px;height:56px;border-radius:16px;flex:0 0 auto;border:1px solid var(--line2)}
+  .result-id{min-width:0;flex:1 1 260px}
+  .result-id .name{font-size:1.25rem;font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere}
+  .result-id .addr{color:var(--muted);font-size:.86rem;overflow-wrap:anywhere;margin-top:2px}
+  .result-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .small-btn{
+    min-height:40px;padding:0 16px;border-radius:11px;font-weight:700;font-size:.88rem;
+    background:#07130d;color:var(--text);border:1px solid var(--line2);
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .small-btn:hover{border-color:var(--mint);text-decoration:none}
+  .small-btn.primary{background:linear-gradient(92deg,var(--mint),var(--lime));color:#04150c;border:0}
+
+  .dash{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;min-width:0;
+  }
+  .card h3{margin:0;font-size:1.02rem;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .card .src{margin-left:auto;font-size:.74rem;color:var(--faint);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .card .big{font-size:2rem;font-weight:800;letter-spacing:-.02em;margin:14px 0 2px;overflow-wrap:anywhere}
+  .card .big small{font-size:.95rem;color:var(--muted);font-weight:600}
+  .card .caption{color:var(--muted);font-size:.88rem;line-height:1.5}
+  .span4{grid-column:span 4}.span6{grid-column:span 6}.span8{grid-column:span 8}.span12{grid-column:span 12}
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin-top:16px}
+  .kv .cell{background:#08160f;border:1px solid var(--line);border-radius:13px;padding:12px 13px;min-width:0}
+  .kv .k{font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+  .kv .v{font-size:1.12rem;font-weight:800;margin-top:5px;overflow-wrap:anywhere}
+  .kv .v small{display:block;font-size:.78rem;color:var(--muted);font-weight:600;margin-top:2px}
+  .rows{margin-top:14px;display:flex;flex-direction:column}
+  .row{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:.92rem}
+  .row:first-child{border-top:0}
+  .row .r-main{flex:1;min-width:0;overflow-wrap:anywhere}
+  .row .r-sub{color:var(--faint);font-size:.8rem;display:block;margin-top:1px}
+  .row .r-val{font-weight:800;text-align:right;overflow-wrap:anywhere}
+  .row .r-val small{display:block;color:var(--muted);font-weight:600;font-size:.78rem}
+  .note{margin-top:14px;font-size:.84rem;color:var(--muted);line-height:1.55;background:#08160f;border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+  .note.warn{border-color:rgba(255,200,87,.45);color:#ffe3ae;background:rgba(255,200,87,.06)}
+  .card-link{display:inline-flex;align-items:center;min-height:40px;margin-top:14px;padding:0 16px;border-radius:11px;border:1px solid var(--line2);font-weight:700;font-size:.88rem;color:var(--text);background:#07130d}
+  .card-link:hover{border-color:var(--mint);text-decoration:none}
+  .loading{display:flex;align-items:center;gap:11px;color:var(--muted);padding:26px 0 10px;font-size:.94rem}
+  .spinner{width:20px;height:20px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--mint);animation:spin .8s linear infinite;flex:0 0 auto}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spinner{animation:none}html{scroll-behavior:auto}}
+  .err-box a{display:inline-block;padding:7px 2px;min-height:36px}
+  .err-box{margin-top:14px;border:1px solid rgba(255,122,122,.45);background:rgba(255,122,122,.07);border-radius:12px;padding:13px 14px;color:#ffd7d7;font-size:.9rem;line-height:1.55}
+  .empty{color:var(--muted);padding:18px 0 6px;line-height:1.55;font-size:.94rem}
+
+  /* score */
+  .score-flex{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .ring-wrap{position:relative;width:168px;height:168px;flex:0 0 auto;margin:0 auto}
+  .ring-wrap svg{transform:rotate(-90deg)}
+  .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .ring-center .num{font-size:2.7rem;font-weight:800;line-height:1;letter-spacing:-.03em}
+  .ring-center .of{color:var(--faint);font-size:.8rem;font-weight:700;margin-top:3px}
+  .score-side{flex:1 1 240px;min-width:0}
+  .tier{font-size:1.3rem;font-weight:800;color:var(--lime)}
+  .tier-sub{color:var(--muted);font-size:.9rem;line-height:1.5;margin:4px 0 14px}
+  .bar-row{display:grid;grid-template-columns:104px 1fr 52px;gap:10px;align-items:center;font-size:.82rem;margin-top:8px}
+  .bar-row .bl{color:var(--muted);font-weight:600}
+  .bar-row .bv{text-align:right;font-weight:800}
+  .bar{height:8px;border-radius:99px;background:#08160f;border:1px solid var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--mint),var(--lime));transition:width .6s ease}
+  .bar.violet i{background:linear-gradient(90deg,var(--violet),#c4b5fd)}
+
+  /* habits bars */
+  .habit-row{display:grid;grid-template-columns:118px 1fr 46px;gap:10px;align-items:center;font-size:.88rem;margin-top:11px}
+  .habit-row .hl{color:var(--muted);font-weight:600}
+  .habit-row .hv{text-align:right;font-weight:800}
+
+  /* details / method */
+  details.method{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:4px 20px;margin-bottom:12px;
+  }
+  details.method summary{
+    cursor:pointer;font-weight:800;font-size:1rem;padding:16px 0;min-height:40px;
+    display:flex;align-items:center;list-style:none;
+  }
+  details.method summary::-webkit-details-marker{display:none}
+  details.method summary::after{content:"+";margin-left:auto;color:var(--mint);font-size:1.3rem;font-weight:800}
+  details.method[open] summary::after{content:"–"}
+  details.method .body{color:var(--muted);line-height:1.65;font-size:.93rem;padding-bottom:18px}
+  details.method .body p{margin:0 0 10px}
+  details.method .body ul{margin:0 0 10px;padding-left:20px}
+  details.method .body li{margin-bottom:6px}
+  details.method code{font-family:"IBM Plex Mono",monospace;font-size:.82em;background:#08160f;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#c9f5dc;overflow-wrap:anywhere}
+  details.method strong{color:var(--text)}
+
+  footer{border-top:1px solid var(--line);margin-top:52px;padding:30px 0 44px}
+  .foot-grid{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .foot-brand{font-weight:800;font-size:1.05rem}
+  .foot-links{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+  .disclaimer{color:var(--faint);font-size:.84rem;line-height:1.6;margin-top:18px;max-width:860px}
+
+  @media (max-width:900px){
+    .covered-grid{grid-template-columns:1fr 1fr}
+    .span4,.span6,.span8{grid-column:span 12}
+    .span6.half{grid-column:span 6}
+  }
+  @media (max-width:620px){
+    .covered-grid{grid-template-columns:1fr}
+    .span6.half{grid-column:span 12}
+    .hero{padding-top:34px}
+    .checker-row .btn{flex:1 1 100%}
+    .checker-row .btn-ghost{flex:1 1 100%}
+    .result-actions{width:100%}
+    .result-actions .small-btn{flex:1 1 auto;justify-content:center}
+    .bar-row{grid-template-columns:92px 1fr 48px}
+    .habit-row{grid-template-columns:102px 1fr 42px}
+    .top nav{margin-left:0}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./" aria-label="Ink Points Radar home">
+      <svg class="radar-mark" width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="17" fill="none" stroke="#1e3a2c" stroke-width="2"/>
+        <circle cx="20" cy="20" r="11" fill="none" stroke="#2a4d39" stroke-width="2"/>
+        <circle cx="20" cy="20" r="5" fill="none" stroke="#4fe39a" stroke-width="2"/>
+        <path d="M20 20 L33 9" stroke="#b8f34d" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="28" cy="25" r="2.6" fill="#a78bfa"/>
+        <circle cx="20" cy="20" r="2.2" fill="#b8f34d"/>
+      </svg>
+      <span>Ink Points Radar<span class="dot">.</span></span>
+    </a>
+    <nav aria-label="Official and builder links">
+      <a class="pill official" href="https://x.com/inkonchain" target="_blank" rel="noopener"><span class="x-ic">𝕏</span> @inkonchain · official</a>
+      <a class="pill" href="https://x.com/Novelp99" target="_blank" rel="noopener"><span class="x-ic">𝕏</span> Built by @Novelp99</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Your Ink footprint,<br /><span class="grad">in one radar sweep.</span></h1>
+    <p>Paste a wallet and see Nado points, Tydro points, the xStocks xPoints boost earned through Nado, and real onchain activity on Ink Chain — pulled live from public sources, right in your browser.</p>
+  </div>
+
+  <form class="checker" id="checkerForm" autocomplete="off">
+    <label for="walletInput">Wallet address, ENS name, explorer link, or tx hash</label>
+    <div class="checker-row">
+      <input id="walletInput" type="text" inputmode="text" spellcheck="false"
+             placeholder="0x…  ·  name.eth  ·  explorer.inkonchain.com/address/0x…" aria-describedby="checkerHints" />
+      <button class="btn" type="submit" id="checkBtn">Scan wallet</button>
+      <button class="btn-ghost" type="button" id="demoBtn">Try vitalik.eth</button>
+    </div>
+    <div class="checker-hints" id="checkerHints">
+      <span class="hint">0x address</span>
+      <span class="hint">ENS name</span>
+      <span class="hint">Ink explorer link</span>
+      <span class="hint">Ink tx hash</span>
+    </div>
+    <div class="form-error" id="formError" role="alert"></div>
+    <p class="readonly-note">Read-only lookup — no wallet connection, no signing, nothing to approve. Data is fetched directly from public APIs by your browser.</p>
+  </form>
+
+  <section id="results" aria-live="polite">
+    <div class="result-head">
+      <canvas class="avatar" id="avatarCanvas" width="112" height="112" aria-hidden="true"></canvas>
+      <div class="result-id">
+        <div class="name" id="resultName">—</div>
+        <div class="addr mono" id="resultAddr">—</div>
+      </div>
+      <div class="result-actions">
+        <button class="small-btn" type="button" id="copyAddrBtn">Copy address</button>
+        <button class="small-btn" type="button" id="copyLinkBtn">Copy share link</button>
+        <a class="small-btn" id="explorerLink" href="https://explorer.inkonchain.com" target="_blank" rel="noopener">Explorer ↗</a>
+        <button class="small-btn" type="button" id="recheckBtn">↻ Recheck</button>
+        <button class="small-btn primary" type="button" id="pngBtn">Download PNG card</button>
+      </div>
+    </div>
+
+    <div class="dash">
+      <article class="card span8" id="scoreCard">
+        <h3>Ink Activity Score <span class="src">Radar formula · 0–100</span></h3>
+        <div id="scoreBody"></div>
+      </article>
+
+      <article class="card span4" id="nadoCard">
+        <h3>Nado points <span class="src">Nado API</span></h3>
+        <div id="nadoBody"></div>
+      </article>
+
+      <article class="card span4" id="tydroCard">
+        <h3>Tydro points <span class="src">Merkl · Ink</span></h3>
+        <div id="tydroBody"></div>
+      </article>
+
+      <article class="card span4" id="xpointsCard">
+        <h3>xPoints boost <span class="src">via Nado</span></h3>
+        <div id="xpointsBody"></div>
+      </article>
+
+      <article class="card span4" id="airdropCard">
+        <h3>INK allocation <span class="src">Nado API</span></h3>
+        <div id="airdropBody"></div>
+      </article>
+
+      <article class="card span6" id="onchainCard">
+        <h3>Onchain activity on Ink <span class="src">Ink explorer</span></h3>
+        <div id="onchainBody"></div>
+      </article>
+
+      <article class="card span6" id="habitsCard">
+        <h3>Wallet habits <span class="src">Heuristic · sampled txs</span></h3>
+        <div id="habitsBody"></div>
+      </article>
+
+      <article class="card span12" id="tokensCard">
+        <h3>Tokens &amp; NFTs on Ink <span class="src">Ink explorer</span></h3>
+        <div id="tokensBody"></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="coveredSection">
+    <h2>What the radar covers</h2>
+    <p class="sub">Four live sources, one dashboard. Every number below comes from a public API at scan time — if a source is down, its card says so instead of guessing.</p>
+    <div class="covered-grid">
+      <div class="cov">
+        <div class="tag">Points</div>
+        <h3>Nado points &amp; rank</h3>
+        <p>All-time Nado points, leaderboard rank and tier, a per-epoch breakdown, your best epoch, and any INK allocation Nado reports for the wallet.</p>
+      </div>
+      <div class="cov lime">
+        <div class="tag">Points</div>
+        <h3>Tydro points via Merkl</h3>
+        <p>Earned, claimed, claimable and pending TydroInkPoints on Ink (chain 57073), plus any other Merkl rewards sitting on the wallet, with a claim link.</p>
+      </div>
+      <div class="cov violet">
+        <div class="tag">Boost</div>
+        <h3>xStocks xPoints boost</h3>
+        <p>The xPoints boost earned through Nado quests. That is only part of a wallet's total xPoints — the full total lives on the official xStocks points page, linked from the card.</p>
+      </div>
+      <div class="cov lime">
+        <div class="tag">Onchain</div>
+        <h3>Activity &amp; consistency</h3>
+        <p>Transaction count, ETH balance, token transfers, active days, weeks and months, unique contracts touched, and fees paid across the sampled history.</p>
+      </div>
+      <div class="cov">
+        <div class="tag">Onchain</div>
+        <h3>Habits &amp; holdings</h3>
+        <p>Swaps, bridges, liquidity, mints and transfers estimated from transaction method names, your most-used contracts, and ERC-20 / NFT holdings with priced USD values where available.</p>
+      </div>
+      <div class="cov amber">
+        <div class="tag">Score</div>
+        <h3>Ink Activity Score</h3>
+        <p>An original 0–100 score blending volume, consistency, exploration, points and presence — with the full formula documented below and a downloadable PNG share card.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="methodSection">
+    <h2>Data sources &amp; method</h2>
+    <p class="sub">Exactly where each number comes from, how the score is built, and what to be careful about.</p>
+
+    <details class="method">
+      <summary>Data sources</summary>
+      <div class="body">
+        <ul>
+          <li><strong>Nado points, INK allocation, xPoints boost</strong> — <code>POST https://api.prod.nado.xyz/rewards/v1</code> with <code>nado_points</code>, <code>ink_airdrop</code> and <code>nado_xpoints</code> queries for the address. Amounts are 18-decimal integer strings; rank 0 means unranked.</li>
+          <li><strong>Tydro points &amp; other Merkl rewards</strong> — <code>GET https://api.merkl.xyz/v4/users/{address}/rewards?chainId=57073</code>. TydroInkPoints token <code>0x40aBd730Cc9dA34a8EE9823fEaBDBa35E50c4ac7</code>. Claimable = amount − claimed; earned = amount + pending.</li>
+          <li><strong>Onchain activity, habits, tokens</strong> — Ink Blockscout explorer API at <code>https://explorer.inkonchain.com/api/v2</code> (address, counters, transactions, token-balances). No API key; read-only.</li>
+          <li><strong>ENS names</strong> — resolved via <code>https://api.ensideas.com/ens/resolve/{name}</code>. Tx hashes and explorer links are resolved through the Ink explorer.</li>
+        </ul>
+        <p>Everything is fetched client-side by your browser at scan time. This page has no backend and stores nothing.</p>
+      </div>
+    </details>
+
+    <details class="method">
+      <summary>Ink Activity Score formula</summary>
+      <div class="body">
+        <p>The score is this site's own 0–100 blend — it is not an official Ink, Nado, Tydro or xStocks metric, and it does not predict any airdrop.</p>
+        <ul>
+          <li><strong>Volume — 25 pts:</strong> logarithmic in total Ink transaction count, saturating around 5,000 txs.</li>
+          <li><strong>Consistency — 25 pts:</strong> active days (log scale, saturating around 180 days, worth 15) plus active months (up to 12 months, worth 10), from the sampled transactions.</li>
+          <li><strong>Exploration — 20 pts:</strong> unique contracts touched (log scale, saturating around 100, worth 12) plus diversity of action types detected — swaps, bridges, liquidity, mints/claims, transfers, approvals (worth 8).</li>
+          <li><strong>Points — 20 pts:</strong> logarithmic in Nado points + Tydro points earned + xPoints boost, saturating around 100,000 combined points.</li>
+          <li><strong>Presence — 10 pts:</strong> holding ETH on Ink (3), number of ERC-20 tokens held (up to 4), and NFT collections held (up to 3).</li>
+        </ul>
+        <p>Tiers: <strong>Newcomer</strong> under 10 · <strong>Explorer</strong> 10+ · <strong>Regular</strong> 30+ · <strong>Power user</strong> 50+ · <strong>Ink native</strong> 70+ · <strong>Ink legend</strong> 85+. If a data source fails during a scan, the affected part scores zero for that scan, so treat the result as a floor, not a final grade.</p>
+      </div>
+    </details>
+
+    <details class="method">
+      <summary>Caveats worth knowing</summary>
+      <div class="body">
+        <ul>
+          <li><strong>Transaction sampling:</strong> activity, habits and fees are computed from up to the 1,000 most recent transactions (10 pages of 100). Wallets with more history will show sampled active days, contracts and fees; the card states how many were sampled. Total tx count and token transfers always come from the explorer counters, not the sample.</li>
+          <li><strong>Habits are heuristic:</strong> swaps, bridges, liquidity, mints and transfers are guessed from transaction method names and types. Some contracts use generic methods (e.g. multicall), so counts are estimates, not ground truth.</li>
+          <li><strong>xPoints boost is partial:</strong> Nado only reports the boost earned through Nado. Total xStocks xPoints have no public API — check <a href="https://defi.xstocks.fi/points" target="_blank" rel="noopener">defi.xstocks.fi/points</a> for the full figure.</li>
+          <li><strong>INK allocation:</strong> shown exactly as Nado's API reports it, assuming 18 decimals. It may not be final, claimable, or an official Ink airdrop figure.</li>
+          <li><strong>Token USD values</strong> only include tokens the explorer prices; unpriced tokens still list with their balance. NFT counts come from explorer token balances.</li>
+          <li>Points programmes change their rules often. Always confirm balances and claims on the official app before acting.</li>
+        </ul>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">Ink Points Radar<span style="color:var(--lime)">.</span></div>
+        <div style="color:var(--muted);font-size:.9rem;margin-top:4px">Nado · Tydro · xPoints boost · Ink activity</div>
+      </div>
+      <div class="foot-links">
+        <a class="pill" href="https://x.com/Novelp99" target="_blank" rel="noopener"><span class="x-ic">𝕏</span> Built by @Novelp99</a>
+        <a class="pill official" href="https://x.com/inkonchain" target="_blank" rel="noopener"><span class="x-ic">𝕏</span> Ink official @inkonchain</a>
+        <a class="pill" href="https://explorer.inkonchain.com" target="_blank" rel="noopener">Ink explorer ↗</a>
+      </div>
+    </div>
+    <p class="disclaimer">Unofficial community tracker — not affiliated with Ink, Kraken, Nado, Tydro, Merkl or xStocks. Points and allocations shown here come from public APIs and may be incomplete, delayed or changed by the programmes at any time. Nothing on this page is financial advice. Always verify on official channels, starting with <a href="https://x.com/inkonchain" target="_blank" rel="noopener">@inkonchain</a>.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var NADO_URL="https://api.prod.nado.xyz/rewards/v1";
+var MERKL_URL="https://api.merkl.xyz/v4/users/";
+var EXPLORER="https://explorer.inkonchain.com";
+var TYDROP_TOKEN="0x40abd730cc9da34a8ee9823feabdb35e50c4ac7";
+var $=function(id){return document.getElementById(id)};
+
+function esc(s){
+  return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function shortAddr(a){return a&&a.length>14?a.slice(0,6)+"…"+a.slice(-4):(a||"")}
+function toBig(v){
+  try{ if(v==null||v==="")return 0n; return BigInt(String(v).split(".")[0]); }catch(e){ return 0n; }
+}
+/* Format a BigInt amount with `decimals`, grouped, trimming trailing zeros. */
+function fmtUnits(v,decimals,maxFrac){
+  var neg=v<0n; if(neg)v=-v;
+  var base=10n**BigInt(decimals);
+  var whole=v/base, frac=v%base;
+  var wholeStr=whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",");
+  if(maxFrac==null)maxFrac=2;
+  if(frac===0n||maxFrac===0)return (neg?"-":"")+wholeStr;
+  var fracStr=frac.toString().padStart(decimals,"0").slice(0,Math.max(maxFrac,decimals>0?maxFrac:0));
+  fracStr=fracStr.slice(0,maxFrac).replace(/0+$/,"");
+  /* tiny non-zero amounts: show first significant digits instead of 0 */
+  if(fracStr===""&&whole===0n&&frac>0n){
+    var full=frac.toString().padStart(decimals,"0");
+    var i=0; while(i<full.length&&full[i]==="0")i++;
+    fracStr=full.slice(0,Math.min(full.length,i+3)).replace(/0+$/,"");
+  }
+  return (neg?"-":"")+wholeStr+(fracStr?"."+fracStr:"");
+}
+function unitsToFloat(v,decimals){
+  var n=Number(v); if(!isFinite(n))return 0;
+  return n/Math.pow(10,decimals);
+}
+function fmtInt(n){return Number(n||0).toLocaleString("en-US")}
+function fmtUSD(n){
+  if(n==null||!isFinite(n))return null;
+  if(n>0&&n<0.01)return "<$0.01";
+  return "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmtDate(ts){
+  var d=new Date(ts); if(isNaN(d))return "—";
+  return d.toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric",timeZone:"UTC"});
+}
+function fetchJSON(url,opts,timeoutMs){
+  opts=opts||{};
+  var ctrl=("AbortController" in window)?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},timeoutMs||25000):null;
+  if(ctrl)opts.signal=ctrl.signal;
+  return fetch(url,opts).then(function(res){
+    if(timer)clearTimeout(timer);
+    if(res.status===429)throw new Error("Rate limited by the source (HTTP 429). Wait a moment and recheck.");
+    if(!res.ok)throw new Error("Source returned HTTP "+res.status+".");
+    return res.json();
+  },function(err){
+    if(timer)clearTimeout(timer);
+    if(err&&err.name==="AbortError")throw new Error("Request timed out.");
+    throw new Error("Network error — the source could not be reached from your browser.");
+  });
+}
+function nadoQuery(kind,address){
+  var body={}; body[kind]={address:address};
+  return fetchJSON(NADO_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(body)
+  });
+}
+
+/* ---------- state ---------- */
+var state=null;
+function freshState(address,ensName){
+  return {
+    address:address, ensName:ensName||null,
+    nado:null, airdrop:null, xpoints:null, merkl:null,
+    addrInfo:null, counters:null, txs:null, txSampled:0, txTotal:null,
+    tokens:null, failed:{}, done:{}
+  };
+}
+function loadingHTML(msg){
+  return '<div class="loading"><span class="spinner" aria-hidden="true"></span><span>'+esc(msg)+"</span></div>";
+}
+function errorHTML(msg,linkHref,linkLabel){
+  return '<div class="err-box"><strong>Couldn\'t load this source.</strong><br>'+esc(msg)+
+    (linkHref?'<br><a href="'+esc(linkHref)+'" target="_blank" rel="noopener">'+esc(linkLabel||"Open source")+" ↗</a>":"")+
+    "</div>";
+}
+function kvCell(k,v,sub){
+  return '<div class="cell"><div class="k">'+esc(k)+'</div><div class="v">'+v+(sub?"<small>"+sub+"</small>":"")+"</div></div>";
+}
+
+/* ---------- input parsing ---------- */
+var ADDR_RE=/^0x[0-9a-fA-F]{40}$/;
+var HASH_RE=/^0x[0-9a-fA-F]{64}$/;
+var ENS_RE=/^[a-z0-9][a-z0-9-_]*(\.[a-z0-9][a-z0-9-_]*)+$/i;
+
+function resolveInput(raw){
+  var input=String(raw||"").trim();
+  if(!input)return Promise.reject(new Error("Paste a wallet address, ENS name, Ink explorer link, or Ink tx hash first."));
+  /* explorer link */
+  if(/explorer\.inkonchain\.com/i.test(input)||/^https?:\/\//i.test(input)){
+    var addrMatch=input.match(/\/address\/(0x[0-9a-fA-F]{40})/);
+    if(addrMatch)return Promise.resolve({address:addrMatch[1],ensName:null});
+    var txMatch=input.match(/\/tx\/(0x[0-9a-fA-F]{64})/);
+    if(txMatch)return resolveTxHash(txMatch[1]);
+    var anyAddr=input.match(/0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/);
+    if(anyAddr&&/inkonchain/i.test(input))return Promise.resolve({address:anyAddr[0],ensName:null});
+    return Promise.reject(new Error("That link doesn't look like an Ink explorer address or transaction link. Try https://explorer.inkonchain.com/address/0x…"));
+  }
+  if(ADDR_RE.test(input))return Promise.resolve({address:input,ensName:null});
+  if(HASH_RE.test(input))return resolveTxHash(input);
+  if(ENS_RE.test(input)){
+    var name=input.toLowerCase();
+    return fetchJSON("https://api.ensideas.com/ens/resolve/"+encodeURIComponent(name)).then(function(d){
+      if(d&&d.address&&ADDR_RE.test(d.address))return {address:d.address,ensName:d.name||name};
+      throw new Error("ENS name “"+name+"” doesn't resolve to an address. Check the spelling, or paste the 0x address directly.");
+    },function(err){
+      if(/HTTP|timed out|Network|Rate/.test(err.message))
+        throw new Error("ENS lookup failed ("+err.message+") Try pasting the 0x address directly.");
+      throw err;
+    });
+  }
+  return Promise.reject(new Error("That doesn't look like a wallet. Enter a 0x address (42 characters), an ENS name like name.eth, an Ink explorer link, or a 66-character Ink tx hash."));
+}
+function resolveTxHash(hash){
+  return fetchJSON(EXPLORER+"/api/v2/transactions/"+hash).then(function(d){
+    if(d&&d.from&&ADDR_RE.test(d.from.hash||""))return {address:d.from.hash,ensName:null};
+    throw new Error("That transaction was found but its sender could not be read.");
+  },function(err){
+    if(/HTTP 404/.test(err.message))
+      throw new Error("Transaction not found on Ink. Check the hash — it has to be an Ink Chain transaction.");
+    throw new Error("Tx lookup failed ("+err.message+")");
+  });
+}
+
+/* ---------- Nado ---------- */
+function rankText(rank){
+  var r=Number(rank||0);
+  return r>0?"#"+fmtInt(r):"Unranked";
+}
+function renderNado(){
+  var el=$("nadoBody"), d=state.nado;
+  if(!d){el.innerHTML=loadingHTML("Asking Nado for points…");return;}
+  var all=d.all_time_points||{};
+  var total=toBig(all.points);
+  var epochs=(d.points_per_epoch||[]).filter(function(e){return toBig(e.points)>0n;});
+  epochs.sort(function(a,b){return Number(b.epoch||0)-Number(a.epoch||0);});
+  var best=null;
+  epochs.forEach(function(e){if(!best||toBig(e.points)>toBig(best.points))best=e;});
+  var html='<div class="big">'+esc(fmtUnits(total,18,2))+' <small>Nado points</small></div>';
+  html+='<div class="caption">All-time total reported by Nado for this wallet.</div>';
+  html+='<div class="kv">'+
+    kvCell("Rank",esc(rankText(all.rank)))+
+    kvCell("Tier",esc(all.tier!=null&&all.tier!==""?String(all.tier):"—"))+
+    kvCell("Epochs scored",fmtInt(epochs.length))+
+    (best?kvCell("Best epoch","Epoch "+esc(String(best.epoch)),esc(fmtUnits(toBig(best.points),18,2))+" pts"):"")+
+    "</div>";
+  if(total===0n){
+    html+='<div class="empty">No Nado points found for this wallet yet. Points appear here once the wallet earns them in a Nado epoch.</div>';
+  }else if(epochs.length){
+    html+='<div class="rows">';
+    epochs.slice(0,8).forEach(function(e){
+      var label="Epoch "+String(e.epoch);
+      var sub=[e.description||"",Number(e.rank||0)>0?"rank #"+fmtInt(e.rank):"",e.tier?"tier "+e.tier:""].filter(Boolean).join(" · ");
+      html+='<div class="row"><div class="r-main">'+esc(label)+(sub?'<span class="r-sub">'+esc(sub)+"</span>":"")+
+        '</div><div class="r-val">'+esc(fmtUnits(toBig(e.points),18,2))+"<small>points</small></div></div>";
+    });
+    html+="</div>";
+    if(epochs.length>8)html+='<div class="note">Showing the 8 most recent scoring epochs of '+fmtInt(epochs.length)+'.</div>';
+  }
+  el.innerHTML=html;
+}
+function renderAirdrop(){
+  var el=$("airdropBody"), d=state.airdrop;
+  if(!d){el.innerHTML=loadingHTML("Checking INK allocation…");return;}
+  var amt=toBig(d.amount);
+  var html='<div class="big">'+esc(fmtUnits(amt,18,4))+' <small>INK</small></div>';
+  html+='<div class="caption">'+(amt>0n
+    ?"Allocation Nado's API reports for this wallet."
+    :"No INK allocation reported for this wallet.")+"</div>";
+  html+='<div class="note warn">Shown exactly as Nado reports it, assuming 18 decimals. This may not be final or claimable, and it is not an official Ink airdrop figure — confirm on official channels before acting.</div>';
+  el.innerHTML=html;
+}
+
+/* ---------- Tydro via Merkl ---------- */
+function merklRewards(){
+  var out=[];
+  (state.merkl||[]).forEach(function(chainEntry){
+    (chainEntry.rewards||[]).forEach(function(r){out.push(r);});
+  });
+  return out;
+}
+function tydroReward(){
+  var found=null;
+  merklRewards().forEach(function(r){
+    if(r.token&&String(r.token.address||"").toLowerCase()===TYDROP_TOKEN)found=r;
+  });
+  return found;
+}
+function renderTydro(){
+  var el=$("tydroBody");
+  if(!state.merkl){el.innerHTML=loadingHTML("Asking Merkl for Tydro points…");return;}
+  var r=tydroReward();
+  var amount=r?toBig(r.amount):0n, claimed=r?toBig(r.claimed):0n, pending=r?toBig(r.pending):0n;
+  var claimable=amount-claimed; if(claimable<0n)claimable=0n;
+  var earned=amount+pending;
+  var html='<div class="big">'+esc(fmtUnits(earned,18,2))+' <small>Tydro points earned</small></div>';
+  html+='<div class="caption">TydroInkPoints on Ink, tracked through Merkl rewards.</div>';
+  html+='<div class="kv">'+
+    kvCell("Claimable",esc(fmtUnits(claimable,18,2)))+
+    kvCell("Claimed",esc(fmtUnits(claimed,18,2)))+
+    kvCell("Pending",esc(fmtUnits(pending,18,2)))+
+    "</div>";
+  if(earned===0n)html+='<div class="empty">No Tydro points found for this wallet on Merkl yet.</div>';
+  var others=merklRewards().filter(function(x){
+    if(x.token&&String(x.token.address||"").toLowerCase()===TYDROP_TOKEN)return false;
+    return toBig(x.amount)>0n||toBig(x.pending)>0n;
+  });
+  if(others.length){
+    html+='<div class="rows">';
+    others.slice(0,6).forEach(function(x){
+      var dec=Number(x.token&&x.token.decimals!=null?x.token.decimals:18);
+      var sym=(x.token&&x.token.symbol)||"Unknown token";
+      var cl=toBig(x.amount)-toBig(x.claimed); if(cl<0n)cl=0n;
+      html+='<div class="row"><div class="r-main">'+esc(sym)+'<span class="r-sub">other Merkl reward on Ink</span></div>'+
+        '<div class="r-val">'+esc(fmtUnits(cl,dec,4))+"<small>claimable · "+esc(fmtUnits(toBig(x.amount)+toBig(x.pending),dec,4))+" earned</small></div></div>";
+    });
+    html+="</div>";
+  }
+  html+='<a class="card-link" href="https://app.merkl.xyz/?chain=57073&amp;search=Tydro" target="_blank" rel="noopener">Claim on Merkl ↗</a>';
+  el.innerHTML=html;
+}
+
+/* ---------- xPoints boost via Nado ---------- */
+function renderXpoints(){
+  var el=$("xpointsBody"), d=state.xpoints;
+  if(!d){el.innerHTML=loadingHTML("Asking Nado for the xPoints boost…");return;}
+  var all=d.all_time_points||{};
+  var total=toBig(all.total_points!=null?all.total_points:all.points);
+  var html='<div class="big">'+esc(fmtUnits(total,18,2))+' <small>xPoints boost</small></div>';
+  html+='<div class="caption">Boost earned <strong>through Nado</strong> only'+(Number(all.rank||0)>0?" · boost rank #"+fmtInt(all.rank):"")+".</div>";
+  var quests=(all.quests||[]).filter(function(q){return toBig(q.points)>0n;});
+  quests.sort(function(a,b){return toBig(b.points)>toBig(a.points)?1:-1;});
+  if(quests.length){
+    html+='<div class="rows">';
+    quests.slice(0,6).forEach(function(q){
+      html+='<div class="row"><div class="r-main">'+esc(String(q.quest_type||"Quest").replace(/_/g," "))+'</div>'+
+        '<div class="r-val">'+esc(fmtUnits(toBig(q.points),18,2))+"<small>boost points</small></div></div>";
+    });
+    html+="</div>";
+  }else if(total===0n){
+    html+='<div class="empty">No xPoints boost earned through Nado found for this wallet.</div>';
+  }
+  html+='<div class="note warn"><strong>Partial figure.</strong> This is only the boost earned through Nado — not the wallet\'s total xStocks xPoints, which has no public API.</div>';
+  html+='<a class="card-link" href="https://defi.xstocks.fi/points" target="_blank" rel="noopener">Total xPoints on xStocks ↗</a>';
+  el.innerHTML=html;
+}
+
+/* ---------- onchain analysis ---------- */
+function analyzeTxs(){
+  var txs=state.txs||[], me=state.address.toLowerCase();
+  var days={},weeks={},months={},contracts={},contractNames={};
+  var fees=0n, first=null,last=null;
+  var habits={swaps:0,bridges:0,liquidity:0,mints:0,transfers:0,approvals:0,failed:0,other:0};
+  txs.forEach(function(tx){
+    var d=new Date(tx.timestamp);
+    if(!isNaN(d)){
+      var y=d.getUTCFullYear(),m=d.getUTCMonth(),day=d.getUTCDate();
+      days[y+"-"+m+"-"+day]=1;
+      months[y+"-"+m]=1;
+      /* ISO week key */
+      var th=new Date(Date.UTC(y,m,day));
+      var dow=(th.getUTCDay()+6)%7;
+      th.setUTCDate(th.getUTCDate()-dow+3);
+      var isoYear=th.getUTCFullYear();
+      var week1=new Date(Date.UTC(isoYear,0,4));
+      var wk=1+Math.round(((th-week1)/86400000-3+((week1.getUTCDay()+6)%7))/7);
+      weeks[isoYear+"-W"+wk]=1;
+      var t=d.getTime();
+      if(first===null||t<first)first=t;
+      if(last===null||t>last)last=t;
+    }
+    var to=tx.to||null;
+    if(to&&to.hash&&to.is_contract){
+      var key=to.hash.toLowerCase();
+      contracts[key]=(contracts[key]||0)+1;
+      if(to.name)contractNames[key]=to.name;
+    }
+    if(tx.from&&String(tx.from.hash||"").toLowerCase()===me&&tx.fee&&tx.fee.value!=null){
+      fees+=toBig(tx.fee.value);
+    }
+    /* habits heuristic */
+    if(tx.status&&tx.status!=="ok")habits.failed++;
+    var method=String(tx.method||"").toLowerCase().replace(/[^a-z]/g,"");
+    var types=(tx.transaction_types||[]).join(" ").toLowerCase();
+    if(/swap|exactinput|exactoutput|multihop|trade/.test(method))habits.swaps++;
+    else if(/bridge|relay|depositto|withdrawto|sendmessage|lzsend|stargate|across/.test(method))habits.bridges++;
+    else if(/addliquidity|removeliquidity|increaseliquidity|decreaseliquidity|collect|burnposition|modifyliquidities|supply|borrow|repay|stake|unstake/.test(method))habits.liquidity++;
+    else if(/mint|claim|airdrop/.test(method))habits.mints++;
+    else if(/approve|permit|setapprovalforall/.test(method))habits.approvals++;
+    else if(!method&&(toBig(tx.value)>0n||/coin_transfer|token_transfer/.test(types)))habits.transfers++;
+    else if(/transfer|send/.test(method))habits.transfers++;
+    else habits.other++;
+  });
+  var topContracts=Object.keys(contracts).map(function(k){
+    return {address:k,name:contractNames[k]||null,count:contracts[k]};
+  }).sort(function(a,b){return b.count-a.count;}).slice(0,5);
+  return {
+    activeDays:Object.keys(days).length,
+    activeWeeks:Object.keys(weeks).length,
+    activeMonths:Object.keys(months).length,
+    uniqueContracts:Object.keys(contracts).length,
+    feesWei:fees, first:first,last:last,
+    habits:habits, topContracts:topContracts
+  };
+}
+function ethRate(){
+  var r=state.addrInfo&&state.addrInfo.exchange_rate;
+  var n=Number(r);
+  return isFinite(n)&&n>0?n:null;
+}
+function sampledNote(){
+  var total=state.txTotal;
+  if(total==null)return "Based on "+fmtInt(state.txSampled)+" sampled transactions.";
+  if(total>state.txSampled)
+    return "Based on the "+fmtInt(state.txSampled)+" most recent of "+fmtInt(total)+" transactions — older activity isn't in these sampled figures.";
+  return "Based on all "+fmtInt(state.txSampled)+" transactions found for this wallet.";
+}
+function renderOnchain(progressMsg){
+  var el=$("onchainBody");
+  if(!state.counters&&!state.addrInfo&&!state.txs){
+    el.innerHTML=loadingHTML(progressMsg||"Reading Ink explorer…");return;
+  }
+  var c=state.counters||{}, info=state.addrInfo||{};
+  var txCount=c.transactions_count!=null?Number(c.transactions_count):null;
+  var transfers=c.token_transfers_count!=null?Number(c.token_transfers_count):null;
+  var balWei=info.coin_balance!=null?toBig(info.coin_balance):null;
+  var rate=ethRate();
+  var balUSD=(balWei!==null&&rate)?unitsToFloat(balWei,18)*rate:null;
+  var a=state.txs?analyzeTxs():null;
+  var html='<div class="big">'+(txCount!=null?fmtInt(txCount):"—")+' <small>transactions on Ink</small></div>';
+  html+='<div class="caption">Explorer counter total for this wallet.</div>';
+  html+='<div class="kv">';
+  html+=kvCell("ETH balance",balWei!==null?esc(fmtUnits(balWei,18,5))+" ETH":"—",balUSD!=null?esc(fmtUSD(balUSD)):"");
+  html+=kvCell("Token transfers",transfers!=null?fmtInt(transfers):"—");
+  if(a){
+    html+=kvCell("Active days",fmtInt(a.activeDays));
+    html+=kvCell("Active weeks",fmtInt(a.activeWeeks));
+    html+=kvCell("Active months",fmtInt(a.activeMonths));
+    html+=kvCell("Unique contracts",fmtInt(a.uniqueContracts));
+    var feeUSD=rate?unitsToFloat(a.feesWei,18)*rate:null;
+    html+=kvCell("Fees paid (sampled)",esc(fmtUnits(a.feesWei,18,5))+" ETH",feeUSD!=null?esc(fmtUSD(feeUSD)):"");
+    var capped=state.txTotal!=null&&state.txTotal>state.txSampled;
+    html+=kvCell(capped?"Earliest in sample":"First active",a.first?esc(fmtDate(a.first)):"—");
+    html+=kvCell("Last active",a.last?esc(fmtDate(a.last)):"—");
+  }
+  html+="</div>";
+  if(progressMsg)html+='<div class="loading"><span class="spinner" aria-hidden="true"></span><span>'+esc(progressMsg)+"</span></div>";
+  else if(a)html+='<div class="note">'+esc(sampledNote())+"</div>";
+  el.innerHTML=html;
+}
+function renderHabits(progressMsg){
+  var el=$("habitsBody");
+  if(!state.txs){el.innerHTML=loadingHTML(progressMsg||"Scanning transactions…");return;}
+  var a=analyzeTxs(), h=a.habits;
+  var rows=[
+    ["Swaps",h.swaps],["Bridges",h.bridges],["Liquidity & lending",h.liquidity],
+    ["Mints & claims",h.mints],["Transfers",h.transfers],["Approvals",h.approvals],
+    ["Failed txs",h.failed],["Other / contract calls",h.other]
+  ];
+  var max=1; rows.forEach(function(r){if(r[1]>max)max=r[1];});
+  var html='<div class="caption" style="margin-top:12px">Estimated from method names in the sampled transactions — a guide to behaviour, not ground truth.</div>';
+  rows.forEach(function(r){
+    html+='<div class="habit-row"><span class="hl">'+esc(r[0])+'</span><span class="bar'+(r[0]==="Failed txs"?" violet":"")+'"><i style="width:'+Math.round(r[1]/max*100)+'%"></i></span><span class="hv">'+fmtInt(r[1])+"</span></div>";
+  });
+  if(a.topContracts.length){
+    html+='<div class="rows" style="margin-top:18px">';
+    a.topContracts.forEach(function(ct){
+      html+='<div class="row"><div class="r-main">'+esc(ct.name||shortAddr(ct.address))+
+        '<span class="r-sub mono">'+esc(shortAddr(ct.address))+'</span></div>'+
+        '<div class="r-val">'+fmtInt(ct.count)+"<small>calls</small></div></div>";
+    });
+    html+="</div>";
+    html+='<div class="note">Most-used contracts in the sample. '+esc(sampledNote())+"</div>";
+  }else{
+    html+='<div class="empty">No contract interactions found in the sampled transactions.</div>';
+  }
+  el.innerHTML=html;
+}
+
+/* ---------- tokens & NFTs ---------- */
+function tokenSummary(){
+  var list=state.tokens||[];
+  var erc20=[],nftCollections={},nftItems=0,pricedUSD=0,pricedCount=0;
+  list.forEach(function(entry){
+    var t=entry.token||{};
+    var type=String(t.type||"").toUpperCase();
+    var value=toBig(entry.value);
+    if(type==="ERC-721"||type==="ERC-1155"){
+      var key=String(t.address_hash||t.address||"").toLowerCase()||(t.symbol||"unknown");
+      if(!nftCollections[key])nftCollections[key]={name:t.name||t.symbol||"Unknown collection",symbol:t.symbol||"",items:0};
+      var items=type==="ERC-1155"?Number(value):1;
+      nftCollections[key].items+=items;
+      nftItems+=items;
+    }else{
+      var dec=parseInt(t.decimals,10); if(isNaN(dec))dec=18;
+      var rate=Number(t.exchange_rate);
+      var usd=(isFinite(rate)&&rate>0)?unitsToFloat(value,dec)*rate:null;
+      if(usd!=null){pricedUSD+=usd;pricedCount++;}
+      erc20.push({symbol:t.symbol||"?",name:t.name||"",value:value,decimals:dec,usd:usd});
+    }
+  });
+  erc20.sort(function(x,y){
+    var xu=x.usd==null?-1:x.usd, yu=y.usd==null?-1:y.usd;
+    if(yu!==xu)return yu-xu;
+    return unitsToFloat(y.value,y.decimals)-unitsToFloat(x.value,x.decimals);
+  });
+  var collections=Object.keys(nftCollections).map(function(k){return nftCollections[k];})
+    .sort(function(x,y){return y.items-x.items;});
+  return {erc20:erc20,collections:collections,nftItems:nftItems,pricedUSD:pricedUSD,pricedCount:pricedCount};
+}
+function renderTokens(){
+  var el=$("tokensBody");
+  if(!state.tokens){el.innerHTML=loadingHTML("Reading token balances…");return;}
+  var s=tokenSummary();
+  var html='<div class="kv" style="margin-top:14px">'+
+    kvCell("ERC-20 tokens held",fmtInt(s.erc20.length))+
+    kvCell("Priced token value",s.pricedCount?esc(fmtUSD(s.pricedUSD)):"—",
+      s.pricedCount?fmtInt(s.pricedCount)+" priced token"+(s.pricedCount===1?"":"s"):"no explorer prices")+
+    kvCell("NFT collections",fmtInt(s.collections.length))+
+    kvCell("NFT items",fmtInt(s.nftItems))+
+    "</div>";
+  if(s.erc20.length){
+    html+='<div class="rows">';
+    s.erc20.slice(0,8).forEach(function(t){
+      html+='<div class="row"><div class="r-main">'+esc(t.symbol)+
+        (t.name&&t.name!==t.symbol?'<span class="r-sub">'+esc(t.name)+"</span>":"")+"</div>"+
+        '<div class="r-val">'+esc(fmtUnits(t.value,t.decimals,4))+
+        "<small>"+(t.usd!=null?esc(fmtUSD(t.usd)):"unpriced")+"</small></div></div>";
+    });
+    html+="</div>";
+    if(s.erc20.length>8)html+='<div class="note">Showing top 8 of '+fmtInt(s.erc20.length)+' ERC-20 tokens, priced ones first.</div>';
+  }else{
+    html+='<div class="empty">No ERC-20 token balances found for this wallet on Ink.</div>';
+  }
+  if(s.collections.length){
+    html+='<div class="rows">';
+    s.collections.slice(0,6).forEach(function(col){
+      html+='<div class="row"><div class="r-main">'+esc(col.name)+
+        (col.symbol?'<span class="r-sub">'+esc(col.symbol)+" · NFT collection</span>":"")+"</div>"+
+        '<div class="r-val">'+fmtInt(col.items)+"<small>item"+(col.items===1?"":"s")+"</small></div></div>";
+    });
+    html+="</div>";
+  }
+  el.innerHTML=html;
+}
+
+/* ---------- Ink Activity Score ---------- */
+function logScale(value,saturation,max){
+  if(!value||value<=0)return 0;
+  return max*Math.min(1,Math.log10(1+value)/Math.log10(1+saturation));
+}
+function computeScore(){
+  var txCount=state.counters&&state.counters.transactions_count!=null?Number(state.counters.transactions_count):0;
+  var volume=logScale(txCount,5000,25);
+  var consistency=0,exploration=0;
+  if(state.txs){
+    var a=analyzeTxs();
+    consistency=logScale(a.activeDays,180,15)+10*Math.min(1,a.activeMonths/12);
+    var h=a.habits;
+    var kinds=[h.swaps,h.bridges,h.liquidity,h.mints,h.transfers,h.approvals].filter(function(n){return n>0;}).length;
+    exploration=logScale(a.uniqueContracts,100,12)+8*(kinds/6);
+  }
+  var pointsTotal=0;
+  if(state.nado&&state.nado.all_time_points)pointsTotal+=unitsToFloat(toBig(state.nado.all_time_points.points),18);
+  if(state.merkl){var r=tydroReward();if(r)pointsTotal+=unitsToFloat(toBig(r.amount)+toBig(r.pending),18);}
+  if(state.xpoints&&state.xpoints.all_time_points)
+    pointsTotal+=unitsToFloat(toBig(state.xpoints.all_time_points.total_points!=null?state.xpoints.all_time_points.total_points:state.xpoints.all_time_points.points),18);
+  var points=logScale(pointsTotal,100000,20);
+  var presence=0;
+  if(state.addrInfo&&state.addrInfo.coin_balance!=null&&toBig(state.addrInfo.coin_balance)>0n)presence+=3;
+  if(state.tokens){
+    var s=tokenSummary();
+    presence+=4*Math.min(1,s.erc20.length/10)+3*Math.min(1,s.collections.length/3);
+  }
+  var parts=[
+    {label:"Volume",value:volume,max:25},
+    {label:"Consistency",value:consistency,max:25},
+    {label:"Exploration",value:exploration,max:20},
+    {label:"Points",value:points,max:20},
+    {label:"Presence",value:presence,max:10}
+  ];
+  var total=parts.reduce(function(sum,p){return sum+p.value;},0);
+  return {total:Math.max(0,Math.min(100,Math.round(total))),parts:parts,pointsTotal:pointsTotal};
+}
+function tierFor(score){
+  if(score>=85)return "Ink legend";
+  if(score>=70)return "Ink native";
+  if(score>=50)return "Power user";
+  if(score>=30)return "Regular";
+  if(score>=10)return "Explorer";
+  return "Newcomer";
+}
+function anyLoading(){
+  return ["nado","airdrop","xpoints","merkl","addrInfo","counters","txs","tokens"]
+    .some(function(k){return !state.done[k];});
+}
+function renderScore(){
+  var el=$("scoreBody");
+  var s=computeScore();
+  var loading=anyLoading();
+  var failedCount=Object.keys(state.failed).length;
+  var R=70,C=2*Math.PI*R;
+  var filled=C*s.total/100;
+  var html='<div class="score-flex">';
+  html+='<div class="ring-wrap"><svg width="168" height="168" viewBox="0 0 168 168" aria-hidden="true">'+
+    '<circle cx="84" cy="84" r="'+R+'" fill="none" stroke="#16301f" stroke-width="13"/>'+
+    '<circle cx="84" cy="84" r="'+R+'" fill="none" stroke="url(#ringGrad)" stroke-width="13" stroke-linecap="round" '+
+    'stroke-dasharray="'+filled.toFixed(1)+" "+C.toFixed(1)+'"/>'+
+    '<defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">'+
+    '<stop offset="0%" stop-color="#4fe39a"/><stop offset="60%" stop-color="#b8f34d"/><stop offset="100%" stop-color="#a78bfa"/>'+
+    "</linearGradient></defs></svg>"+
+    '<div class="ring-center"><div class="num">'+s.total+'</div><div class="of">OUT OF 100</div></div></div>';
+  html+='<div class="score-side"><div class="tier">'+esc(tierFor(s.total))+"</div>"+
+    '<p class="tier-sub">'+(loading
+      ?"Scanning… the score firms up as each source reports in."
+      :"Blends volume, consistency, exploration, points and presence. Formula in “Data sources &amp; method” below.")+"</p>";
+  s.parts.forEach(function(p,i){
+    html+='<div class="bar-row"><span class="bl">'+esc(p.label)+'</span><span class="bar'+(i===3?" violet":"")+'"><i style="width:'+Math.round(p.value/p.max*100)+'%"></i></span><span class="bv">'+p.value.toFixed(1)+" / "+p.max+"</span></div>";
+  });
+  html+="</div></div>";
+  if(!loading&&failedCount>0)
+    html+='<div class="note warn">'+fmtInt(failedCount)+' source'+(failedCount===1?"":"s")+' failed during this scan, so this score is a floor — recheck to try again.</div>';
+  el.innerHTML=html;
+  return s;
+}
+
+/* ---------- PNG share card ---------- */
+function drawAvatar(canvas,address,size){
+  var ctx=canvas.getContext("2d");
+  var seed=0;
+  for(var i=2;i<address.length;i++)seed=(seed*31+address.charCodeAt(i))>>>0;
+  function rnd(){seed=(seed*1103515245+12345)>>>0;return seed/4294967296;}
+  var hues=[150,95,265,190,45];
+  var h1=hues[Math.floor(rnd()*hues.length)],h2=hues[Math.floor(rnd()*hues.length)];
+  var g=ctx.createLinearGradient(0,0,size,size);
+  g.addColorStop(0,"hsl("+h1+",70%,32%)");g.addColorStop(1,"hsl("+h2+",75%,20%)");
+  ctx.fillStyle=g;ctx.fillRect(0,0,size,size);
+  ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=Math.max(2,size/40);
+  for(var r=size*0.16;r<size*0.75;r+=size*0.17){
+    ctx.beginPath();ctx.arc(size/2,size/2,r,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.strokeStyle="#b8f34d";ctx.lineWidth=Math.max(3,size/26);
+  ctx.beginPath();ctx.moveTo(size/2,size/2);
+  var ang=rnd()*Math.PI*2;
+  ctx.lineTo(size/2+Math.cos(ang)*size*0.46,size/2+Math.sin(ang)*size*0.46);ctx.stroke();
+  ctx.fillStyle="#eafff2";
+  ctx.beginPath();ctx.arc(size/2,size/2,size*0.055,0,Math.PI*2);ctx.fill();
+  for(var k=0;k<4;k++){
+    ctx.fillStyle=k%2?"#a78bfa":"#4fe39a";
+    ctx.beginPath();ctx.arc(rnd()*size,rnd()*size,size*0.035,0,Math.PI*2);ctx.fill();
+  }
+}
+function downloadPNG(){
+  if(!state)return;
+  var s=computeScore();
+  var W=1200,H=630;
+  var canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+  var ctx=canvas.getContext("2d");
+  var g=ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,"#0a1f14");g.addColorStop(0.6,"#07130d");g.addColorStop(1,"#140f26");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  /* radar rings, right side */
+  ctx.strokeStyle="rgba(79,227,154,.22)";ctx.lineWidth=2;
+  [90,160,230,300].forEach(function(r){ctx.beginPath();ctx.arc(985,300,r,0,Math.PI*2);ctx.stroke();});
+  ctx.strokeStyle="rgba(184,243,77,.7)";ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(985,300);ctx.lineTo(985+205,300-205);ctx.stroke();
+  /* header */
+  ctx.fillStyle="#eafff2";ctx.font="800 40px Sora, system-ui, sans-serif";
+  ctx.fillText("Ink Points Radar",64,86);
+  ctx.fillStyle="#b8f34d";ctx.fillText(".",64+ctx.measureText("Ink Points Radar").width,86);
+  ctx.fillStyle="#9dbbab";ctx.font="600 24px Sora, system-ui, sans-serif";
+  ctx.fillText(state.ensName||shortAddr(state.address),64,132);
+  ctx.font="400 21px 'IBM Plex Mono', monospace";ctx.fillStyle="#6f8f7d";
+  ctx.fillText(state.address,64,166);
+  /* score ring */
+  var cx=985,cy=300,R=118;
+  ctx.lineWidth=20;ctx.strokeStyle="#16301f";
+  ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();
+  var grad=ctx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);
+  grad.addColorStop(0,"#4fe39a");grad.addColorStop(0.6,"#b8f34d");grad.addColorStop(1,"#a78bfa");
+  ctx.strokeStyle=grad;ctx.lineCap="round";
+  ctx.beginPath();ctx.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+Math.PI*2*s.total/100);ctx.stroke();
+  ctx.fillStyle="#eafff2";ctx.textAlign="center";
+  ctx.font="800 88px Sora, system-ui, sans-serif";
+  ctx.fillText(String(s.total),cx,cy+16);
+  ctx.font="700 20px Sora, system-ui, sans-serif";ctx.fillStyle="#9dbbab";
+  ctx.fillText("INK ACTIVITY SCORE",cx,cy+56);
+  ctx.textAlign="left";
+  ctx.fillStyle="#b8f34d";ctx.font="800 34px Sora, system-ui, sans-serif";
+  ctx.fillText(tierFor(s.total),64,248);
+  /* stats */
+  var a=state.txs?analyzeTxs():null;
+  var stats=[];
+  if(state.nado&&state.nado.all_time_points)
+    stats.push(["Nado points",fmtUnits(toBig(state.nado.all_time_points.points),18,2)]);
+  if(state.merkl){var r=tydroReward();stats.push(["Tydro points earned",r?fmtUnits(toBig(r.amount)+toBig(r.pending),18,2):"0"]);}
+  if(state.xpoints&&state.xpoints.all_time_points)
+    stats.push(["xPoints boost (via Nado)",fmtUnits(toBig(state.xpoints.all_time_points.total_points!=null?state.xpoints.all_time_points.total_points:state.xpoints.all_time_points.points),18,2)]);
+  if(state.counters&&state.counters.transactions_count!=null)
+    stats.push(["Ink transactions",fmtInt(Number(state.counters.transactions_count))]);
+  if(a)stats.push(["Active days (sampled)",fmtInt(a.activeDays)]);
+  var y=312;
+  stats.slice(0,5).forEach(function(row){
+    ctx.fillStyle="#9dbbab";ctx.font="600 23px Sora, system-ui, sans-serif";
+    ctx.fillText(row[0],64,y);
+    ctx.fillStyle="#eafff2";ctx.font="800 27px Sora, system-ui, sans-serif";
+    ctx.fillText(row[1],470,y);
+    y+=46;
+  });
+  /* footer */
+  ctx.fillStyle="#6f8f7d";ctx.font="600 20px Sora, system-ui, sans-serif";
+  ctx.fillText("Built by @Novelp99  ·  Ink official @inkonchain  ·  Unofficial community tracker",64,H-44);
+  canvas.toBlob(function(blob){
+    if(!blob)return;
+    var url=URL.createObjectURL(blob);
+    var link=document.createElement("a");
+    link.href=url;
+    link.download="ink-points-radar-"+shortAddr(state.address).replace("…","-")+".png";
+    document.body.appendChild(link);link.click();link.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},4000);
+  },"image/png");
+}
+
+/* ---------- scan orchestration ---------- */
+var scanSeq=0;
+function setFormError(msg){
+  var el=$("formError");
+  if(msg){el.textContent=msg;el.classList.add("show");}
+  else{el.textContent="";el.classList.remove("show");}
+}
+function markDone(key,failed){
+  state.done[key]=true;
+  if(failed)state.failed[key]=true;
+  renderScore();
+}
+function fetchTxPages(address,seq){
+  var all=[],params=null,page=0;
+  function next(){
+    if(seq!==scanSeq)return Promise.resolve(null);
+    if(page>=10)return Promise.resolve(all);
+    var qs="items_count=100";
+    if(params){
+      Object.keys(params).forEach(function(k){
+        if(k==="items_count")return;
+        qs+="&"+encodeURIComponent(k)+"="+encodeURIComponent(params[k]);
+      });
+    }
+    return fetchJSON(EXPLORER+"/api/v2/addresses/"+address+"/transactions?"+qs).then(function(d){
+      if(seq!==scanSeq)return null;
+      var items=d.items||[];
+      all=all.concat(items);
+      page++;
+      state.txs=all;state.txSampled=all.length;
+      var more=d.next_page_params&&items.length>0&&page<10;
+      if(more){
+        renderOnchain("Scanning transactions… "+fmtInt(all.length)+" sampled so far");
+        renderHabits("Scanning transactions… "+fmtInt(all.length)+" sampled so far");
+        params=d.next_page_params;
+        return next();
+      }
+      return all;
+    });
+  }
+  return next();
+}
+function runScan(resolved){
+  var seq=++scanSeq;
+  state=freshState(resolved.address,resolved.ensName);
+  var address=resolved.address;
+  $("coveredSection").style.display="none";
+  $("results").classList.add("show");
+  $("resultName").textContent=resolved.ensName||shortAddr(address);
+  $("resultAddr").textContent=address;
+  $("explorerLink").href=EXPLORER+"/address/"+address;
+  drawAvatar($("avatarCanvas"),address,112);
+  renderScore();renderNado();renderAirdrop();renderTydro();renderXpoints();
+  renderOnchain();renderHabits();renderTokens();
+  try{
+    window.history.replaceState(null,"","?address="+encodeURIComponent(address));
+  }catch(e){}
+  $("results").scrollIntoView({behavior:"smooth",block:"start"});
+
+  function guard(promise){return promise.then(function(v){return seq===scanSeq?v:null;});}
+
+  guard(nadoQuery("nado_points",address)).then(function(d){
+    if(!d)return; state.nado=d; renderNado(); markDone("nado");
+  },function(err){
+    if(seq!==scanSeq)return;
+    $("nadoBody").innerHTML=errorHTML(err.message,NADO_URL,"Nado rewards API");
+    markDone("nado",true);
+  });
+  guard(nadoQuery("ink_airdrop",address)).then(function(d){
+    if(!d)return; state.airdrop=d; renderAirdrop(); markDone("airdrop");
+  },function(err){
+    if(seq!==scanSeq)return;
+    $("airdropBody").innerHTML=errorHTML(err.message,NADO_URL,"Nado rewards API");
+    markDone("airdrop",true);
+  });
+  guard(nadoQuery("nado_xpoints",address)).then(function(d){
+    if(!d)return; state.xpoints=d; renderXpoints(); markDone("xpoints");
+  },function(err){
+    if(seq!==scanSeq)return;
+    $("xpointsBody").innerHTML=errorHTML(err.message,"https://defi.xstocks.fi/points","xStocks points page");
+    markDone("xpoints",true);
+  });
+  guard(fetchJSON(MERKL_URL+address.toLowerCase()+"/rewards?chainId=57073")).then(function(d){
+    if(!d)return; state.merkl=Array.isArray(d)?d:[]; renderTydro(); markDone("merkl");
+  },function(err){
+    if(seq!==scanSeq)return;
+    $("tydroBody").innerHTML=errorHTML(err.message,"https://app.merkl.xyz/?chain=57073&search=Tydro","Merkl");
+    markDone("merkl",true);
+  });
+  guard(fetchJSON(EXPLORER+"/api/v2/addresses/"+address)).then(function(d){
+    if(!d)return; state.addrInfo=d; renderOnchain(); markDone("addrInfo");
+  },function(err){
+    if(seq!==scanSeq)return;
+    if(!state.counters&&!state.txs)
+      $("onchainBody").innerHTML=errorHTML(err.message,EXPLORER+"/address/"+address,"Ink explorer");
+    markDone("addrInfo",true);
+  });
+  guard(fetchJSON(EXPLORER+"/api/v2/addresses/"+address+"/counters")).then(function(d){
+    if(!d)return;
+    state.counters=d;
+    state.txTotal=d.transactions_count!=null?Number(d.transactions_count):null;
+    renderOnchain(); markDone("counters");
+  },function(err){
+    if(seq!==scanSeq)return;
+    if(!state.addrInfo&&!state.txs)
+      $("onchainBody").innerHTML=errorHTML(err.message,EXPLORER+"/address/"+address,"Ink explorer");
+    markDone("counters",true);
+  });
+  fetchTxPages(address,seq).then(function(all){
+    if(seq!==scanSeq||!all)return;
+    state.txs=all;state.txSampled=all.length;
+    renderOnchain();renderHabits();markDone("txs");
+  },function(err){
+    if(seq!==scanSeq)return;
+    if(!state.txs||!state.txs.length){
+      state.txs=[];
+      $("habitsBody").innerHTML=errorHTML(err.message,EXPLORER+"/address/"+address,"Ink explorer");
+      if(!state.counters&&!state.addrInfo)
+        $("onchainBody").innerHTML=errorHTML(err.message,EXPLORER+"/address/"+address,"Ink explorer");
+      else renderOnchain();
+    }else{renderOnchain();renderHabits();}
+    markDone("txs",true);
+  });
+  guard(fetchJSON(EXPLORER+"/api/v2/addresses/"+address+"/token-balances")).then(function(d){
+    if(!d)return; state.tokens=Array.isArray(d)?d:[]; renderTokens(); markDone("tokens");
+  },function(err){
+    if(seq!==scanSeq)return;
+    $("tokensBody").innerHTML=errorHTML(err.message,EXPLORER+"/address/"+address+"?tab=tokens","Ink explorer tokens");
+    markDone("tokens",true);
+  });
+}
+function startScan(raw){
+  setFormError("");
+  var btn=$("checkBtn");
+  btn.disabled=true;btn.textContent="Scanning…";
+  resolveInput(raw).then(function(resolved){
+    btn.disabled=false;btn.textContent="Scan wallet";
+    runScan(resolved);
+  },function(err){
+    btn.disabled=false;btn.textContent="Scan wallet";
+    setFormError(err.message);
+    $("walletInput").focus();
+  });
+}
+
+/* ---------- wire up ---------- */
+$("checkerForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  startScan($("walletInput").value);
+});
+$("demoBtn").addEventListener("click",function(){
+  $("walletInput").value="vitalik.eth";
+  startScan("vitalik.eth");
+});
+$("recheckBtn").addEventListener("click",function(){
+  if(state)runScan({address:state.address,ensName:state.ensName});
+});
+$("pngBtn").addEventListener("click",downloadPNG);
+$("copyAddrBtn").addEventListener("click",function(){
+  if(!state)return;
+  var btn=$("copyAddrBtn"),addr=state.address;
+  function done(){btn.textContent="Copied ✓";setTimeout(function(){btn.textContent="Copy address";},1800);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(addr).then(done,function(){fallback();});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=addr;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done();}catch(e){}
+    ta.remove();
+  }
+});
+
+$("copyLinkBtn").addEventListener("click",function(){
+  if(!state)return;
+  var btn=$("copyLinkBtn");
+  var link=window.location.origin+window.location.pathname+"?address="+state.address;
+  function done(){btn.textContent="Copied ✓";setTimeout(function(){btn.textContent="Copy share link";},1800);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(done,function(){fallback();});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");
+    ta.value=link;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done();}catch(e){}
+    ta.remove();
+  }
+});
+
+/* deep link: ?address=0x… (or ?address=name.eth) auto-checks on load */
+(function(){
+  try{
+    var q=new URLSearchParams(window.location.search);
+    var addr=q.get("address")||q.get("wallet");
+    if(addr){
+      $("walletInput").value=addr;
+      startScan(addr);
+    }
+  }catch(e){}
+})();
+})();
+</script>
+</body>
+</html>
