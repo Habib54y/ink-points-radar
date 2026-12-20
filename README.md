@@ -1,5 +1,9 @@
 # Ink Points Radar
 
+**Live: https://habib54y.github.io/ink-points-radar/**
+
+![Ink Points Radar](og-thumbnail.jpg)
+
 Unofficial, read-only Ink Chain (57073) points and wallet activity tracker. One self-contained `index.html` — inline CSS/JS, no build step, no backend, no wallet connection. Built by [@Novelp99](https://x.com/Novelp99). Official Ink: [@inkonchain](https://x.com/inkonchain).
 
 Paste a 0x address, ENS name, Ink explorer link or transaction hash. Deep links work too: `?address=0x…` auto-checks on load.
@@ -21,11 +25,18 @@ Notes:
 - The 0–100 Ink Activity Score is this site's own community formula (documented on the page), not an official Ink score and not a promise of any reward.
 - Points/allocations come from third-party APIs and can change or be wrong. Not financial advice. Never enter a seed phrase or private key anywhere.
 
-## Host it free on GitHub Pages
+## Tech
 
-1. Create a new GitHub repository, for example `ink-points-radar` (public).
-2. Upload `index.html` (and this README) to the repository root — on phone: repo → **Add file → Upload files**.
-3. Repo **Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch `main`, folder `/ (root)`, Save.
-4. After a minute the site is live at `https://<your-username>.github.io/ink-points-radar/`.
+Static GitHub Pages site, one `index.html`, no backend, no build step, no API
+keys — every source above is a public browser-CORS API. `og-thumbnail.jpg`
+(1600×900) is the share-preview image.
 
-Any static host works the same way (Netlify, Cloudflare Pages, Vercel) — just deploy the single `index.html`. All APIs above allow browser CORS, so no proxy or API key is needed.
+## Disclaimer
+
+Unofficial community tool, not affiliated with Ink, Nado, Merkl, Tydro or
+xStocks. Points and allocations come from third-party APIs and can change.
+Not financial advice. Never enter a seed phrase or private key anywhere.
+
+## License
+
+MIT — see [LICENSE](LICENSE). The Ink name and logos belong to their owners.
